@@ -1,5 +1,9 @@
 # SCEL-HSI
 
+[![CI](https://github.com/llwwx/SCEL-HSI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/SCEL-HSI/actions/workflows/ci.yml)
+
+[中文说明](README.zh-CN.md) · [Synthetic example](examples/verify_identity.py)
+
 A lightweight, training-free CLI & Python tool for **hyperspectral dataset deduplication, label-mismatch detection, and scene provenance auditing**.
 
 Hyperspectral benchmarks (e.g., ABU, GT-HAD, DMS2F-HAD, HyperFree) frequently redistribute the same underlying sensor cube under different filenames, numeric dtypes, band subsets, crops, or even **different ground-truth anomaly masks**. `scel-hsi` audits local `.mat`, `.npy`, or band-PNG directories in read-only mode without modifying your data.
