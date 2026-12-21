@@ -1,27 +1,45 @@
 # SCEL-HSI
 
+**Find duplicate hyperspectral scenes before they compromise your dataset split.**
+
 [![CI](https://github.com/llwwx/SCEL-HSI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/SCEL-HSI/actions/workflows/ci.yml)
+[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-238636)](LICENSE)
+[![Runtime](https://img.shields.io/badge/Runtime-CPU-0A7E8C)](pyproject.toml)
 
-[中文说明](README.zh-CN.md) · [Synthetic example](examples/verify_identity.py)
+**English** · [简体中文](README.zh-CN.md)
 
-A lightweight, training-free CLI & Python tool for **hyperspectral dataset deduplication, label-mismatch detection, and scene provenance auditing**.
+A training-free, read-only auditor for 3D hyperspectral cubes. Detect exact numerical duplicates despite names or storage dtype changes, conflicting binary anomaly masks on identical cubes, and potentially transformed scene copies. No model weights or GPU needed.
 
-Hyperspectral benchmarks (e.g., ABU, GT-HAD, DMS2F-HAD, HyperFree) frequently redistribute the same underlying sensor cube under different filenames, numeric dtypes, band subsets, crops, or even **different ground-truth anomaly masks**. `scel-hsi` audits local `.mat`, `.npy`, or band-PNG directories in read-only mode without modifying your data.
+| Evidence | Interpretation |
+|---|---|
+| `exact_identity` | Exact numerical digest matches |
+| `same_cube_diff_mask` | Same cube, positive-pixel anomaly support differs |
+| `candidate` | Geometry + spectral witness suggests a transformed copy |
+| `not_linked` | No established match; not proof of independence |
 
-## Features
+## Install and try it
 
-- **Exact numerical identity (`exact_identity`)**: Computes container- and dtype-independent SHA-256 digests (handles `uint16`/`float32`/`float64` re-encoding, `-0.0/+0.0` normalization, and lossless `int64 > 2^53` guards).
-- **Same-cube label mismatch (`same_cube_diff_mask`)**: Flags pairs where the hyperspectral cube is numerically identical, yet the ground-truth mask differs (e.g., `Cri.mat` vs `Stone.mat`, 534 differing pixels).
-- **Transformed variant linking (`candidate`)**: Detects cropped, rotated, resampled, band-permuted/subsampled, or radiometrically scaled exports via dual-view SIFT+RANSAC alignment and linear spectral CKA (raw + local-detail).
-- **Order-invariant & fast**: Deduplicates identical cubes in $O(N)$ before pairwise matching and canonicalizes pair ordering so audit results are invariant to input file order.
+Use Python 3.9+ in a virtual environment (NumPy, SciPy, OpenCV).
+~~~bash
+git clone https://github.com/llwwx/SCEL-HSI.git
+cd SCEL-HSI
+python -m pip install .
+~~~
 
-## Installation
+Run the included [synthetic example](examples/verify_identity.py), without downloading a dataset:
 
-```bash
-pip install -e .
-```
+~~~bash
+python examples/verify_identity.py
+~~~
 
-Dependencies: `numpy`, `scipy`, `opencv-python-headless`.
+Actual output:
+~~~text
+Shape: (24, 32, 16)
+uint16 digest:  836f3ad135b0cf05061af068dff271460251d18872a93bed0668c2f97be498af
+float64 digest: 836f3ad135b0cf05061af068dff271460251d18872a93bed0668c2f97be498af
+Exact numerical identity: True
+~~~
 
 ## Quick Start (CLI)
 
@@ -63,18 +81,20 @@ print(metrics)
 rows = audit_paths(["Cri.mat", "Stone.mat"], threshold=0.75, check_masks=True)
 ```
 
-## Known Limitations
 
-- **Reflections (mirror flips)** are not matched by `cv2.estimateAffinePartial2D` ($\det > 0$ only).
-- **Small spatial overlaps (<33% of the smaller frame)** or textureless crops are intentionally rejected by the geometric support check; use sensor metadata / ENVI headers for low-overlap flight-line audits.
-- **Scale**: Designed for small-to-medium benchmark collections (tens to hundreds of cubes).
+## How it works
 
-## Testing
+Exact digests first group identical cubes, then dual-view SIFT + RANSAC and linear spectral centered kernel alignment (CKA) evaluate distinct pairs. Candidate decisions combine spatial and spectral evidence; number of distinct groups controls pairwise cost.
 
-```bash
-pytest tests/ -v
-```
+Supported inputs: H × W × B `.npy` / `.mat` and PNG bands sorted by numeric suffix, with duplicate indices rejected. Use `--key VARIABLE` for ambiguous MAT variables. `--check-masks` compares positive-pixel support in common MAT mask fields. The CSV preserves pair paths, digests, decision, transform and evidence scores.
 
-## License
 
-MIT
+## Scope & troubleshooting
+
+Reflections are not matched; textureless or small-overlap crops (< roughly one third of the smaller image) may fail. The auditor is designed for tens to hundreds of scenes. It rejects unsupported numeric types such as complex arrays rather than silently truncating them. Candidate links require source-provenance confirmation; use `hash` separately when geometric evidence is unavailable.
+
+## Contributing
+
+Provide a synthetic cube pair with expected and actual outcomes, not confidential imagery. Run `python -m pip install ".[dev]"` and `python -m pytest tests/ -v`.
+
+[Report an issue](https://github.com/llwwx/SCEL-HSI/issues) · [MIT License](LICENSE)
