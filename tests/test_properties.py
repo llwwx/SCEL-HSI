@@ -140,3 +140,27 @@ def test_counterexample_reflection_not_linked():
     base = np.stack([np.sin(xx / (3 + k)) * np.cos(yy / (4 + k)) + 0.3 * rng.normal(size=(96, 96))
                      for k in range(6)], axis=-1).astype(np.float32)
     assert core.compare(core.prepare(base), core.prepare(base[:, ::-1, :].copy()))[0]["scel"] < 0.5
+
+
+@pytest.mark.parametrize("dtype", [">i8", ">u8"])
+def test_big_endian_integer_digest_is_lossless(dtype):
+    a = np.full((2, 2, 3), (1 << 53) + 2, dtype=dtype)
+    b = np.full((2, 2, 3), (1 << 53) + 3, dtype=dtype)
+    assert core.cube_digest(a) != core.cube_digest(b)
+    assert core.cube_digest(a) == core.cube_digest(a.astype(a.dtype.newbyteorder("=")))
+
+
+def test_digest_rejects_non_real_dtype():
+    # Complex -> float silently discarded imaginary components in earlier versions.
+    with pytest.raises(ValueError, match="Unsupported cube dtype"):
+        core.cube_digest(np.ones((2, 2, 3), dtype=np.complex64))
+
+
+def test_load_band_png_uses_numeric_order(tmp_path):
+    import cv2
+    for band in (1, 2, 10):
+        assert cv2.imwrite(str(tmp_path / f"band_{band}.png"), np.full((2, 3), band, np.uint8))
+    assert core.load_cube(tmp_path)[0, 0, :].tolist() == [1, 2, 10]
+    assert cv2.imwrite(str(tmp_path / "duplicate_02.png"), np.ones((2, 3), np.uint8))
+    with pytest.raises(ValueError, match="Duplicate band"):
+        core.load_cube(tmp_path)

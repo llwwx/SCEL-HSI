@@ -35,7 +35,11 @@ def load_cube(path, data_key=None, load_mask=False):
     path = Path(path)
     mask = None
     if path.is_dir():
-        files = [p for p in sorted(path.rglob("*.png")) if p.stem.rsplit("_", 1)[-1].isdigit()]
+        numbered = [(int(p.stem.rsplit("_", 1)[-1]), p)
+                    for p in path.rglob("*.png") if p.stem.rsplit("_", 1)[-1].isdigit()]
+        if len({number for number, _ in numbered}) != len(numbered):
+            raise ValueError(f"Duplicate band numbers in {path}")
+        files = [p for _, p in sorted(numbered)]
         if len(files) < 3:
             raise IOError(f"Expected >=3 numbered band PNGs in {path}, got {len(files)}")
         bands = []
@@ -74,12 +78,14 @@ def load_cube(path, data_key=None, load_mask=False):
 def cube_digest(cube):
     """Exact numerical identity independent of container and lossless numeric dtype."""
     arr = np.asarray(cube)
+    if arr.dtype.kind not in "biuf" or (arr.dtype.kind == "f" and arr.dtype.itemsize > 8):
+        raise ValueError(f"Unsupported cube dtype for exact numerical digest: {arr.dtype}")
     digest = sha256(np.asarray(arr.shape, dtype="<i8").tobytes())
-    if arr.dtype == np.int64 and arr.size and (int(arr.max()) > _MAX_EXACT_F64_INT or int(arr.min()) < -_MAX_EXACT_F64_INT):
+    if arr.dtype.kind == "i" and arr.dtype.itemsize == 8 and arr.size and (int(arr.max()) > _MAX_EXACT_F64_INT or int(arr.min()) < -_MAX_EXACT_F64_INT):
         digest.update(b"i64")
         digest.update(memoryview(np.ascontiguousarray(arr, dtype="<i8")).cast("B"))
         return digest.hexdigest()
-    if arr.dtype == np.uint64 and arr.size and int(arr.max()) > _MAX_EXACT_F64_INT:
+    if arr.dtype.kind == "u" and arr.dtype.itemsize == 8 and arr.size and int(arr.max()) > _MAX_EXACT_F64_INT:
         digest.update(b"u64")
         digest.update(memoryview(np.ascontiguousarray(arr, dtype="<u8")).cast("B"))
         return digest.hexdigest()
