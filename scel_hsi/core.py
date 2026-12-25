@@ -1,9 +1,9 @@
 """SCEL-HSI core: lossless numerical digest, dual-view registration, and spectral CKA."""
 
-from dataclasses import dataclass
-from hashlib import sha256
 import itertools
 import json
+from dataclasses import dataclass
+from hashlib import sha256
 from pathlib import Path
 
 import cv2
@@ -35,8 +35,11 @@ def load_cube(path, data_key=None, load_mask=False):
     path = Path(path)
     mask = None
     if path.is_dir():
-        numbered = [(int(p.stem.rsplit("_", 1)[-1]), p)
-                    for p in path.rglob("*.png") if p.stem.rsplit("_", 1)[-1].isdigit()]
+        numbered = [
+            (int(p.stem.rsplit("_", 1)[-1]), p)
+            for p in path.rglob("*.png")
+            if p.stem.rsplit("_", 1)[-1].isdigit()
+        ]
         if len({number for number, _ in numbered}) != len(numbered):
             raise ValueError(f"Duplicate band numbers in {path}")
         files = [p for _, p in sorted(numbered)]
@@ -81,7 +84,12 @@ def cube_digest(cube):
     if arr.dtype.kind not in "biuf" or (arr.dtype.kind == "f" and arr.dtype.itemsize > 8):
         raise ValueError(f"Unsupported cube dtype for exact numerical digest: {arr.dtype}")
     digest = sha256(np.asarray(arr.shape, dtype="<i8").tobytes())
-    if arr.dtype.kind == "i" and arr.dtype.itemsize == 8 and arr.size and (int(arr.max()) > _MAX_EXACT_F64_INT or int(arr.min()) < -_MAX_EXACT_F64_INT):
+    if (
+        arr.dtype.kind == "i"
+        and arr.dtype.itemsize == 8
+        and arr.size
+        and (int(arr.max()) > _MAX_EXACT_F64_INT or int(arr.min()) < -_MAX_EXACT_F64_INT)
+    ):
         digest.update(b"i64")
         digest.update(memoryview(np.ascontiguousarray(arr, dtype="<i8")).cast("B"))
         return digest.hexdigest()
@@ -109,7 +117,9 @@ def _gray8(x):
 
 
 def _phash(x):
-    low = cv2.dct(cv2.resize(x, (32, 32), interpolation=cv2.INTER_AREA).astype(np.float32))[:8, :8].ravel()[1:]
+    low = cv2.dct(cv2.resize(x, (32, 32), interpolation=cv2.INTER_AREA).astype(np.float32))[:8, :8].ravel()[
+        1:
+    ]
     return low > np.median(low)
 
 
@@ -120,7 +130,7 @@ def _keypoints(image):
 
 def spatial_operation(cube, operation):
     """Apply an OpenCV low-channel kernel across arbitrary band counts."""
-    parts = [operation(cube[..., i:i + 4]) for i in range(0, cube.shape[-1], 4)]
+    parts = [operation(cube[..., i : i + 4]) for i in range(0, cube.shape[-1], 4)]
     return np.concatenate([p if p.ndim == 3 else p[..., None] for p in parts], axis=-1)
 
 
@@ -166,7 +176,8 @@ def fit_transform(left, right):
     x = lp[[m.queryIdx for m in pairs]]
     y = rp[[m.trainIdx for m in pairs]]
     transform, mask = cv2.estimateAffinePartial2D(
-        x, y, method=cv2.RANSAC, ransacReprojThreshold=2.5, maxIters=3000, confidence=0.995, refineIters=20)
+        x, y, method=cv2.RANSAC, ransacReprojThreshold=2.5, maxIters=3000, confidence=0.995, refineIters=20
+    )
     if transform is None:
         return None
     inliers = mask.ravel() > 0
@@ -222,10 +233,13 @@ def spatial_witness(a, b, proposal):
     if coverage < 0.33 or ov_sum < 256:
         return None
     ix = np.flatnonzero(overlap)
-    ix = ix[::max(1, len(ix) // 4096)]
-    spatial = max(0.0, _corr(lum.ravel()[ix], b.luminance.ravel()[ix]),
-                  _corr(struct.ravel()[ix], b.structure.ravel()[ix]))
-    geometry = fraction * min(1.0, count / 18.0) * coverage ** 0.5
+    ix = ix[:: max(1, len(ix) // 4096)]
+    spatial = max(
+        0.0,
+        _corr(lum.ravel()[ix], b.luminance.ravel()[ix]),
+        _corr(struct.ravel()[ix], b.structure.ravel()[ix]),
+    )
+    geometry = fraction * min(1.0, count / 18.0) * coverage**0.5
     return (transform, geometry, spatial, ix, coverage, count)
 
 
@@ -236,7 +250,9 @@ def spectral_witness(a, b, hypothesis):
         l_raw = a.bands.reshape(-1, a.bands.shape[-1])[ix]
         l_det = a.detail.reshape(-1, a.detail.shape[-1])[ix]
     else:
-        left = spatial_operation(a.bands, lambda x: cv2.warpAffine(x, transform, (w, h), flags=cv2.INTER_LINEAR))
+        left = spatial_operation(
+            a.bands, lambda x: cv2.warpAffine(x, transform, (w, h), flags=cv2.INTER_LINEAR)
+        )
         l_raw = left.reshape(-1, left.shape[-1])[ix]
         l_det = (left - cv2.GaussianBlur(left, (0, 0), 2.0)).reshape(-1, left.shape[-1])[ix]
     r_raw = b.bands.reshape(-1, b.bands.shape[-1])[ix]
@@ -259,8 +275,15 @@ def compare(a, b):
         if p is lum:
             baseline = chk[1] * chk[2]
         checks.append((chk[1] ** 0.5 * chk[2], chk))
-    best = dict(phash=float(1 - np.mean(a.global_hash != b.global_hash)), sift=baseline,
-                spatial=max((s for s, _ in checks), default=0.0), scel=0.0, spectral=0.0, overlap=0.0, inliers=0)
+    best = dict(
+        phash=float(1 - np.mean(a.global_hash != b.global_hash)),
+        sift=baseline,
+        spatial=max((s for s, _ in checks), default=0.0),
+        scel=0.0,
+        spectral=0.0,
+        overlap=0.0,
+        inliers=0,
+    )
     best_transform = None
     for spatial_score, chk in sorted(checks, key=lambda item: item[0], reverse=True):
         if chk[2] < 0.3 or spatial_score <= best["scel"]:
@@ -275,9 +298,19 @@ def compare(a, b):
 
 def audit_paths(paths, threshold=0.75, data_key=None, check_masks=False):
     """Audit a collection of hyperspectral cubes with order-invariant pairwise linking."""
+    if (
+        isinstance(threshold, (bool, np.bool_))
+        or not isinstance(threshold, (int, float, np.integer, np.floating))
+        or not 0 <= threshold <= 1
+    ):
+        raise ValueError("threshold must be a finite number in [0, 1]")
     entries, scene_cache = [], {}
     for p in paths:
-        cube, mask = load_cube(p, data_key=data_key, load_mask=True) if check_masks else (load_cube(p, data_key=data_key), None)
+        cube, mask = (
+            load_cube(p, data_key=data_key, load_mask=True)
+            if check_masks
+            else (load_cube(p, data_key=data_key), None)
+        )
         digest = cube_digest(cube)
         if digest not in scene_cache:
             scene_cache[digest] = prepare(cube)
@@ -308,6 +341,16 @@ def audit_paths(paths, threshold=0.75, data_key=None, check_masks=False):
                 m = cv2.invertAffineTransform(transform) if lh < rh else transform
                 mat = json.dumps(m.tolist())
             decision = "candidate" if metrics["scel"] >= threshold else "not_linked"
-        rows.append(dict(left=str(lp), right=str(rp), left_sha256=lh, right_sha256=rh,
-                         decision=decision, mask_status=mask_status, matrix_b_to_a=mat, **metrics))
+        rows.append(
+            dict(
+                left=str(lp),
+                right=str(rp),
+                left_sha256=lh,
+                right_sha256=rh,
+                decision=decision,
+                mask_status=mask_status,
+                matrix_b_to_a=mat,
+                **metrics,
+            )
+        )
     return rows

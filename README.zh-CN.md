@@ -1,53 +1,95 @@
-# SCEL-HSI · 高光谱数据集去重与来源审计
+<div align="center">
 
-**在训练前识别重复影像、变换副本与标签不一致问题。**
+<img src="assets/banner.zh-CN.svg" width="960" alt="SCEL-HSI · 识别跨文件格式重复出现的场景。">
 
-[![CI](https://github.com/llwwx/SCEL-HSI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/SCEL-HSI/actions/workflows/ci.yml)
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-238636)](LICENSE)
-[![Runtime](https://img.shields.io/badge/Runtime-CPU-0A7E8C)](pyproject.toml)
+**划分数据集前，排查重复的高光谱立方体及标注冲突。**
 
-[English](README.md) · **简体中文**
+<img src="assets/badges.zh-CN.svg" height="22" alt="SCEL-HSI 0.1.0 · Python · NumPy · SciPy · OpenCV · Ruff">
 
-SCEL-HSI 是无需训练的只读数据审计工具。即使文件名或数值类型不同，也能识别完全一致的立方体、同一影像的二值异常掩膜冲突，以及可能由裁剪、旋转、重采样等产生的副本。无需 GPU 或模型权重。
+[English](README.md) · **简体中文** · [CI](https://github.com/llwwx/SCEL-HSI/actions/workflows/ci.yml) · [许可](LICENSE)
 
-| 判定 | 解释与建议 |
-|---|---|
-| `exact_identity` | 数值摘要一致；相关样本宜进入同一数据划分 |
-| `same_cube_diff_mask` | 影像一致但二值异常掩膜不同，需核查标注来源 |
-| `candidate` | 几何配准和光谱相似性支持候选变换关系 |
-| `not_linked` | 当前证据未建立关联，不代表证明数据独立 |
+[为什么需要 SCEL-HSI？](#为什么需要-scel-hsi) · [快速上手](#快速上手) · [解读结果](#解读结果) · [输入、输出与退出码](#输入输出与退出码) · [发布前验证](#发布前验证)
 
-## 安装并运行
+</div>
+
+## 为什么需要 SCEL-HSI？
+
+重命名会掩盖重复文件，类型转换会改变文件字节，相同场景也可能带有互相冲突的掩码。SCEL-HSI 先按数值完全一致的场景分组，再给出需要人工复核的裁剪或变换候选。
+
+<p align="center">
+  <img src="assets/concept.zh-CN.svg" width="960" alt="仅改变存储类型，场景数值仍可能完全一致">
+</p>
+
+## 快速上手
 
 Python 3.9+，依赖 NumPy、SciPy、OpenCV（headless）。建议在虚拟环境执行。
-~~~bash
+```bash
 git clone https://github.com/llwwx/SCEL-HSI.git
 cd SCEL-HSI
 python -m pip install .
-~~~
+```
 
 运行[自带合成示例](examples/verify_identity.py)，无需下载数据：
 
-~~~bash
+```bash
 python examples/verify_identity.py
-~~~
+```
 
 实际输出：
-~~~text
+```text
 Shape: (24, 32, 16)
 uint16 digest:  836f3ad135b0cf05061af068dff271460251d18872a93bed0668c2f97be498af
 float64 digest: 836f3ad135b0cf05061af068dff271460251d18872a93bed0668c2f97be498af
 Exact numerical identity: True
-~~~
+```
+
+<p align="center">
+  <img src="assets/demo.zh-CN.svg" width="960" alt="精确一致性 · 合成数据">
+</p>
+
+## 解读结果
+
+示例中的小整数可无损转换为 float64。改变波段顺序或像元数值后，输入就已变化。对 `candidate` 关系，请结合原始场景和采集记录复核，再决定如何划分。
+
+```python
+import numpy as np
+from scel_hsi import cube_digest
+
+cube = np.arange(24 * 32 * 16, dtype=np.uint16).reshape(24, 32, 16)
+assert cube_digest(cube) == cube_digest(cube.astype(np.float64))
+assert cube_digest(cube) != cube_digest(cube[:, :, ::-1])
+```
+
+安装后可将这条命令加入 CI，检查示例是否通过。
+
+```bash
+python examples/verify_identity.py
+```
+
+## 输入、输出与退出码
+
+| 项目 | 约束 |
+| --- | --- |
+| `hash` / `audit` | 实数三维数组按高 × 宽 × 波段排列。可用 `--key` 指定 MAT 变量。 |
+| `--threshold` | 候选关系的分数阈值须在 [0, 1] 内且有限，默认 0.75。 |
+| `--check-masks` | 数值相同的两个 MAT 场景均有掩码时，比较正像元位置。 |
+| `-o report.csv` | 每对场景一行。`not_linked` 不能证明两个场景相互独立。 |
+
+`0` 审计完成，发现重复也会返回 0 · `1` 未找到可用输入或数量不足 · `2` 参数或文件读取错误。自动审核数据划分时请读取 CSV 中的 decision 列。
+
+[掩码回归测试](tests/test_properties.py) 的 Python 记录节选，以下用 JSON 展示。命令行写出 CSV。
+
+```json
+{"decision":"same_cube_diff_mask","mask_status":"diff:25","scel":1.0}
+```
 
 ## 审计真实数据
 
-~~~bash
+```bash
 scel-hsi hash ./Stone.mat ./Cri.mat
 scel-hsi audit ./datasets/hsi/ --check-masks -t 0.75 -o audit_report.csv
 scel-hsi audit ./a.npy ./b.npy --all
-~~~
+```
 
 支持 H × W × B 三维 `.npy` / `.mat` 以及以数字结尾的 PNG 波段目录。PNG 按数值编号排序，拒绝重复编号。MAT 变量不明确时用 `--key VARIABLE` 指定；`--check-masks` 比较常见 MAT 二维掩膜的正像元区域。CSV 记录路径、哈希、判定、变换及证据分数。
 
@@ -57,7 +99,7 @@ scel-hsi audit ./a.npy ./b.npy --all
 
 ## Python 接口
 
-~~~python
+```python
 from scel_hsi import audit_paths, cube_digest, load_cube
 
 a = load_cube("Cri.mat")
@@ -65,7 +107,7 @@ b = load_cube("Stone.mat")
 print(cube_digest(a) == cube_digest(b))
 rows = audit_paths(["Cri.mat", "Stone.mat"], threshold=0.75, check_masks=True)
 print(rows[0]["decision"])
-~~~
+```
 
 ## 边界与排查
 
@@ -76,3 +118,20 @@ print(rows[0]["decision"])
 反馈问题时附最小合成数据对与实际/预期结果，避免上传未公开影像。执行 `python -m pip install ".[dev]"`、`python -m pytest tests/ -v` 验证。
 
 [提交问题](https://github.com/llwwx/SCEL-HSI/issues) · [MIT 许可证](LICENSE)
+
+## 发布前验证
+
+在独立环境中，从干净的仓库根目录运行。完整平台组合见 [CI 配置](.github/workflows/ci.yml)。
+
+```bash
+python -m pip install ".[dev]" build "ruff==0.17.8"
+ruff check .
+ruff format --check .
+python -m pytest -v
+python -m build
+python tools/check_release.py dist
+```
+
+## 开源许可
+
+[MIT](LICENSE)

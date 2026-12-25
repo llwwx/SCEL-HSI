@@ -1,8 +1,10 @@
 """Show dtype-independent SCEL-HSI identity on synthetic cubes."""
+
 import tempfile
 from pathlib import Path
 
 import numpy as np
+
 from scel_hsi import cube_digest, load_cube
 
 

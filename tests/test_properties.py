@@ -1,12 +1,5 @@
 """Property-based & invariant tests for scel_hsi."""
 
-import sys
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
 import numpy as np
 import pytest
 from scipy.io import savemat
@@ -33,8 +26,12 @@ def test_property_cube_digest_dtype_and_zero_invariance(seed):
 @pytest.mark.parametrize("offset", [0, 1, 7, 1024, (1 << 60)])
 def test_property_cube_digest_no_int64_precision_collision(offset):
     base = (1 << 53) + offset
-    assert core.cube_digest(np.full((4, 4, 3), base, dtype=np.int64)) != core.cube_digest(np.full((4, 4, 3), base + 1, dtype=np.int64))
-    assert core.cube_digest(np.full((4, 4, 3), base, dtype=np.uint64)) != core.cube_digest(np.full((4, 4, 3), base + 1, dtype=np.uint64))
+    assert core.cube_digest(np.full((4, 4, 3), base, dtype=np.int64)) != core.cube_digest(
+        np.full((4, 4, 3), base + 1, dtype=np.int64)
+    )
+    assert core.cube_digest(np.full((4, 4, 3), base, dtype=np.uint64)) != core.cube_digest(
+        np.full((4, 4, 3), base + 1, dtype=np.uint64)
+    )
 
 
 def test_property_cube_digest_canonical_nan():
@@ -63,7 +60,10 @@ def test_property_fit_transform_nonfinite_and_small():
     desc = np.ones((10, 128), dtype=np.float32)
     desc[0, 0] = np.nan
     assert core.fit_transform((pts, desc), (pts, np.ones_like(desc))) is None
-    assert core.fit_transform((pts[:3], np.ones((3, 128), np.float32)), (pts[:3], np.ones((3, 128), np.float32))) is None
+    assert (
+        core.fit_transform((pts[:3], np.ones((3, 128), np.float32)), (pts[:3], np.ones((3, 128), np.float32)))
+        is None
+    )
     assert core.fit_transform((pts, None), (pts, np.ones((10, 128), np.float32))) is None
 
 
@@ -115,7 +115,9 @@ def test_property_audit_permutation_invariance_and_diff_mask(tmp_path):
     assert ref_map[frozenset((str(p1), str(p2)))][:2] == ("same_cube_diff_mask", "diff:25")
     for _ in range(5):
         got = core.audit_paths(list(rng.permutation(files)), threshold=0.75, check_masks=True)
-        got_map = {frozenset((r["left"], r["right"])): (r["decision"], r["mask_status"], r["scel"]) for r in got}
+        got_map = {
+            frozenset((r["left"], r["right"])): (r["decision"], r["mask_status"], r["scel"]) for r in got
+        }
         assert got_map == ref_map
 
 
@@ -137,8 +139,10 @@ def test_cli_audit_and_hash(tmp_path, capsys):
 def test_counterexample_reflection_not_linked():
     rng = np.random.default_rng(7)
     yy, xx = np.mgrid[0:96, 0:96].astype(np.float32)
-    base = np.stack([np.sin(xx / (3 + k)) * np.cos(yy / (4 + k)) + 0.3 * rng.normal(size=(96, 96))
-                     for k in range(6)], axis=-1).astype(np.float32)
+    base = np.stack(
+        [np.sin(xx / (3 + k)) * np.cos(yy / (4 + k)) + 0.3 * rng.normal(size=(96, 96)) for k in range(6)],
+        axis=-1,
+    ).astype(np.float32)
     assert core.compare(core.prepare(base), core.prepare(base[:, ::-1, :].copy()))[0]["scel"] < 0.5
 
 
@@ -158,6 +162,7 @@ def test_digest_rejects_non_real_dtype():
 
 def test_load_band_png_uses_numeric_order(tmp_path):
     import cv2
+
     for band in (1, 2, 10):
         assert cv2.imwrite(str(tmp_path / f"band_{band}.png"), np.full((2, 3), band, np.uint8))
     assert core.load_cube(tmp_path)[0, 0, :].tolist() == [1, 2, 10]
