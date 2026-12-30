@@ -1,36 +1,202 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="336" viewBox="0 0 960 336" xml:lang="en" role="img" aria-labelledby="title">
-<title id="title">SCEL-HSI · A dtype change alone need not separate two scenes</title>
+<svg xml:lang="en" xmlns="http://www.w3.org/2000/svg" width="960" height="336" viewBox="0 0 960 336" role="img" aria-labelledby="title desc">
+<title id="title">Locate two class changes on the label map</title>
+<desc id="desc">Locate two class changes on the label map</desc>
 <defs>
-<linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
-<stop stop-color="#101d31"/><stop offset="1" stop-color="#0a1221"/>
-</linearGradient>
-<radialGradient id="light" cx="0.75" cy="0.25" r="0.8">
-<stop stop-color="#7bbcff" stop-opacity=".13"/><stop offset="1" stop-color="#7bbcff" stop-opacity="0"/>
-</radialGradient>
 </defs>
-<rect x="0.5" y="0.5" width="959" height="335" rx="18" fill="url(#base)" stroke="#314257"/>
-<rect x="1" y="1" width="958" height="334" rx="18" fill="url(#light)" stroke="none"/>
-<text x="32" y="43" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="25" fill="#f5f8ff" text-anchor="start" font-weight="650">A dtype change alone need not separate two scenes</text>
-<text x="35" y="89" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#7bbcff" text-anchor="start" font-weight="650">Storage type</text>
-<text x="295" y="89" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#7bbcff" text-anchor="start" font-weight="650">Shape</text>
-<text x="606" y="89" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#7bbcff" text-anchor="start" font-weight="650">Digest prefix</text>
-<path d="M34 102H926" fill="none" stroke="#314257" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="32" y="115" width="208" height="60" rx="9" fill="#16273b" stroke="#314257"/>
-<text x="136" y="151" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" fill="#f5f8ff" text-anchor="middle" font-weight="650">uint16</text>
-<path d="M251 145h28m-6 -6l6 6 -6 6" fill="none" stroke="#88a4c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M561 145h28m-6 -6l6 6 -6 6" fill="none" stroke="#88a4c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="295" y="151" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="18" fill="#f5f8ff" text-anchor="start" font-weight="400">(24, 32, 16)</text>
-<rect x="606" y="115" width="319" height="60" rx="9" fill="#7bbcff" stroke="none" fill-opacity=".08"/>
-<rect x="606" y="122" width="3" height="46" rx="1.5" fill="#7bbcff" stroke="none"/>
-<text x="626" y="151" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" fill="#7bbcff" text-anchor="start" font-weight="650">836f3ad135b0cf05</text>
-<rect x="32" y="194" width="208" height="60" rx="9" fill="#16273b" stroke="#314257"/>
-<text x="136" y="230" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" fill="#f5f8ff" text-anchor="middle" font-weight="650">float64</text>
-<path d="M251 224h28m-6 -6l6 6 -6 6" fill="none" stroke="#88a4c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M561 224h28m-6 -6l6 6 -6 6" fill="none" stroke="#88a4c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="295" y="230" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="18" fill="#f5f8ff" text-anchor="start" font-weight="400">(24, 32, 16)</text>
-<rect x="606" y="194" width="319" height="60" rx="9" fill="#68e4bb" stroke="none" fill-opacity=".08"/>
-<rect x="606" y="201" width="3" height="46" rx="1.5" fill="#68e4bb" stroke="none"/>
-<text x="626" y="230" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" fill="#68e4bb" text-anchor="start" font-weight="650">836f3ad135b0cf05</text>
-<path d="M34 273H926" fill="none" stroke="#314257" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="34" y="309" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#aec3db" text-anchor="start" font-weight="400">Both full digests match. For identical cubes, compare binary mask support before merging records.</text>
+<g xml:space="preserve">
+<rect x="0" y="0" width="960" height="336" rx="0" fill="#fffefa"/>
+<text x="27" y="39" font-size="25" fill="#232522" font-weight="600" font-family="Georgia,'Times New Roman','Songti SC','Noto Serif CJK SC','Microsoft YaHei',serif" text-anchor="start">Class map detail</text>
+<text x="75" y="73" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">0</text>
+<text x="105" y="73" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<text x="135" y="73" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">2</text>
+<text x="165" y="73" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">3</text>
+<text x="195" y="73" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">4</text>
+<text x="225" y="73" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">5</text>
+<text x="255" y="73" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">6</text>
+<text x="285" y="73" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">7</text>
+<text x="315" y="73" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">8</text>
+<text x="345" y="73" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">9</text>
+<text x="37" y="99" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">0</text>
+<rect x="60" y="80" width="29" height="28" fill="#b2cebc"/>
+<text x="74" y="100" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="90" y="80" width="29" height="28" fill="#b2cebc"/>
+<text x="104" y="100" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="120" y="80" width="29" height="28" fill="#b2cebc"/>
+<text x="134" y="100" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="150" y="80" width="29" height="28" fill="#b2cebc"/>
+<text x="164" y="100" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="180" y="80" width="29" height="28" fill="#b2cebc"/>
+<text x="194" y="100" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="210" y="80" width="29" height="28" fill="#b2cebc"/>
+<text x="224" y="100" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="240" y="80" width="29" height="28" fill="#b2cebc"/>
+<text x="254" y="100" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="270" y="80" width="29" height="28" fill="#b2cebc"/>
+<text x="284" y="100" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="300" y="80" width="29" height="28" fill="#b2cebc"/>
+<text x="314" y="100" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="330" y="80" width="29" height="28" fill="#b2cebc"/>
+<text x="344" y="100" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<text x="37" y="128" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="60" y="109" width="29" height="28" fill="#b2cebc"/>
+<text x="74" y="129" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="90" y="109" width="29" height="28" fill="#b2cebc"/>
+<text x="104" y="129" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="120" y="109" width="29" height="28" fill="#b2cebc"/>
+<text x="134" y="129" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="150" y="109" width="29" height="28" fill="#b2cebc"/>
+<text x="164" y="129" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="180" y="109" width="29" height="28" fill="#b2cebc"/>
+<text x="194" y="129" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="210" y="109" width="29" height="28" fill="#b2cebc"/>
+<text x="224" y="129" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="240" y="109" width="29" height="28" fill="#b2cebc"/>
+<text x="254" y="129" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="270" y="109" width="29" height="28" fill="#b2cebc"/>
+<text x="284" y="129" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="300" y="109" width="29" height="28" fill="#b2cebc"/>
+<text x="314" y="129" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="330" y="109" width="29" height="28" fill="#b2cebc"/>
+<text x="344" y="129" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<text x="37" y="157" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">2</text>
+<rect x="60" y="138" width="29" height="28" fill="#b2cebc"/>
+<text x="74" y="158" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="90" y="138" width="29" height="28" fill="#b2cebc"/>
+<text x="104" y="158" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="120" y="138" width="29" height="28" fill="#b2cebc"/>
+<text x="134" y="158" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="150" y="138" width="29" height="28" fill="#b04024"/>
+<text x="164" y="158" font-size="16" fill="#ffffff" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">4</text>
+<rect x="180" y="138" width="29" height="28" fill="#b2cebc"/>
+<text x="194" y="158" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="210" y="138" width="29" height="28" fill="#b2cebc"/>
+<text x="224" y="158" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="240" y="138" width="29" height="28" fill="#b2cebc"/>
+<text x="254" y="158" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="270" y="138" width="29" height="28" fill="#b2cebc"/>
+<text x="284" y="158" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="300" y="138" width="29" height="28" fill="#b2cebc"/>
+<text x="314" y="158" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="330" y="138" width="29" height="28" fill="#b2cebc"/>
+<text x="344" y="158" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<text x="37" y="186" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">3</text>
+<rect x="60" y="167" width="29" height="28" fill="#b2cebc"/>
+<text x="74" y="187" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="90" y="167" width="29" height="28" fill="#b2cebc"/>
+<text x="104" y="187" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="120" y="167" width="29" height="28" fill="#b2cebc"/>
+<text x="134" y="187" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="150" y="167" width="29" height="28" fill="#b2cebc"/>
+<text x="164" y="187" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="180" y="167" width="29" height="28" fill="#b2cebc"/>
+<text x="194" y="187" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="210" y="167" width="29" height="28" fill="#b2cebc"/>
+<text x="224" y="187" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="240" y="167" width="29" height="28" fill="#b2cebc"/>
+<text x="254" y="187" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="270" y="167" width="29" height="28" fill="#b2cebc"/>
+<text x="284" y="187" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="300" y="167" width="29" height="28" fill="#b2cebc"/>
+<text x="314" y="187" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="330" y="167" width="29" height="28" fill="#b2cebc"/>
+<text x="344" y="187" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<text x="37" y="215" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">4</text>
+<rect x="60" y="196" width="29" height="28" fill="#b2cebc"/>
+<text x="74" y="216" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="90" y="196" width="29" height="28" fill="#b2cebc"/>
+<text x="104" y="216" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="120" y="196" width="29" height="28" fill="#b2cebc"/>
+<text x="134" y="216" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="150" y="196" width="29" height="28" fill="#b2cebc"/>
+<text x="164" y="216" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="180" y="196" width="29" height="28" fill="#b2cebc"/>
+<text x="194" y="216" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="210" y="196" width="29" height="28" fill="#b2cebc"/>
+<text x="224" y="216" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="240" y="196" width="29" height="28" fill="#b2cebc"/>
+<text x="254" y="216" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="270" y="196" width="29" height="28" fill="#b2cebc"/>
+<text x="284" y="216" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="300" y="196" width="29" height="28" fill="#b2cebc"/>
+<text x="314" y="216" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="330" y="196" width="29" height="28" fill="#b2cebc"/>
+<text x="344" y="216" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<text x="37" y="244" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">5</text>
+<rect x="60" y="225" width="29" height="28" fill="#b2cebc"/>
+<text x="74" y="245" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="90" y="225" width="29" height="28" fill="#b2cebc"/>
+<text x="104" y="245" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="120" y="225" width="29" height="28" fill="#b2cebc"/>
+<text x="134" y="245" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="150" y="225" width="29" height="28" fill="#b2cebc"/>
+<text x="164" y="245" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="180" y="225" width="29" height="28" fill="#b2cebc"/>
+<text x="194" y="245" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="210" y="225" width="29" height="28" fill="#b2cebc"/>
+<text x="224" y="245" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="240" y="225" width="29" height="28" fill="#b2cebc"/>
+<text x="254" y="245" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="270" y="225" width="29" height="28" fill="#b04024"/>
+<text x="284" y="245" font-size="16" fill="#ffffff" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">2</text>
+<rect x="300" y="225" width="29" height="28" fill="#b2cebc"/>
+<text x="314" y="245" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="330" y="225" width="29" height="28" fill="#b2cebc"/>
+<text x="344" y="245" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<text x="37" y="273" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">6</text>
+<rect x="60" y="254" width="29" height="28" fill="#b2cebc"/>
+<text x="74" y="274" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="90" y="254" width="29" height="28" fill="#b2cebc"/>
+<text x="104" y="274" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="120" y="254" width="29" height="28" fill="#b2cebc"/>
+<text x="134" y="274" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="150" y="254" width="29" height="28" fill="#b2cebc"/>
+<text x="164" y="274" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="180" y="254" width="29" height="28" fill="#b2cebc"/>
+<text x="194" y="274" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="210" y="254" width="29" height="28" fill="#b2cebc"/>
+<text x="224" y="274" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="240" y="254" width="29" height="28" fill="#b2cebc"/>
+<text x="254" y="274" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="270" y="254" width="29" height="28" fill="#b2cebc"/>
+<text x="284" y="274" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="300" y="254" width="29" height="28" fill="#b2cebc"/>
+<text x="314" y="274" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="330" y="254" width="29" height="28" fill="#b2cebc"/>
+<text x="344" y="274" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<text x="37" y="302" font-size="15" fill="#595d54" font-weight="550" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">7</text>
+<rect x="60" y="283" width="29" height="28" fill="#b2cebc"/>
+<text x="74" y="303" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="90" y="283" width="29" height="28" fill="#b2cebc"/>
+<text x="104" y="303" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="120" y="283" width="29" height="28" fill="#b2cebc"/>
+<text x="134" y="303" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="150" y="283" width="29" height="28" fill="#b2cebc"/>
+<text x="164" y="303" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="180" y="283" width="29" height="28" fill="#b2cebc"/>
+<text x="194" y="303" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="210" y="283" width="29" height="28" fill="#b2cebc"/>
+<text x="224" y="303" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="240" y="283" width="29" height="28" fill="#b2cebc"/>
+<text x="254" y="303" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="270" y="283" width="29" height="28" fill="#b2cebc"/>
+<text x="284" y="303" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="300" y="283" width="29" height="28" fill="#b2cebc"/>
+<text x="314" y="303" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="330" y="283" width="29" height="28" fill="#b2cebc"/>
+<text x="344" y="303" font-size="16" fill="#31534c" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="middle">1</text>
+<rect x="149" y="137" width="151" height="117" rx="0" fill="none" stroke="#232522" stroke-width="2.3" stroke-dasharray="7 3"/>
+<text x="404" y="46" font-size="19" fill="#595d54" font-weight="550" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Positive support</text>
+<text x="406" y="97" font-size="31" fill="#205b54" font-weight="700" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">0 differences</text>
+<text x="688" y="46" font-size="19" fill="#595d54" font-weight="550" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Class labels</text>
+<text x="690" y="97" font-size="31" fill="#b04024" font-weight="700" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">2 changes</text>
+<line x1="405" y1="129" x2="927" y2="129" stroke="#e9e7dd" stroke-width="2"/>
+<text x="406" y="174" font-size="21" fill="#232522" font-weight="650" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">(2, 3)</text>
+<text x="562" y="174" font-size="21" fill="#b04024" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">1 → 4</text>
+<text x="705" y="174" font-size="18" fill="#205b54" font-weight="550" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Still foreground</text>
+<text x="406" y="224" font-size="21" fill="#232522" font-weight="650" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">(5, 7)</text>
+<text x="562" y="224" font-size="21" fill="#b04024" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">1 → 2</text>
+<text x="705" y="224" font-size="18" fill="#205b54" font-weight="550" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Still foreground</text>
+<rect x="405" y="256" width="525" height="54" rx="4" fill="#faf7ef"/>
+<text x="424" y="289" font-size="19" fill="#232522" font-weight="600" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="start">Rows [2, 6)   Columns [3, 8)</text>
+</g>
 </svg>

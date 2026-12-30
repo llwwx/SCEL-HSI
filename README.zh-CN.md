@@ -1,18 +1,16 @@
+<h1 align="center">SCEL-HSI</h1>
+
+<p align="center"><strong>找出复用的高光谱场景，逐像元检查类别标签。</strong></p>
+
 <div align="center">
-
-<img src="assets/banner.zh-CN.svg" width="960" alt="SCEL-HSI · 识别跨文件格式重复出现的场景。">
-
-**划分数据集前，排查重复的高光谱立方体及标注冲突。**
-
-<img src="assets/badges.zh-CN.svg" height="22" alt="SCEL-HSI 0.1.0 · Python · NumPy · SciPy · OpenCV · Ruff">
 
 [English](README.md) · **简体中文** · [CI](https://github.com/llwwx/SCEL-HSI/actions/workflows/ci.yml) · [许可](LICENSE)
 
-[为什么需要 SCEL-HSI？](#为什么需要-scel-hsi) · [快速上手](#快速上手) · [解读结果](#解读结果) · [输入、输出与退出码](#输入输出与退出码) · [发布前验证](#发布前验证)
-
 </div>
 
-**一分钟检查类别标注** · 两份 MAT 文件的前景位置完全相同，类别却可能不同。在仓库根目录用 Python 3.9+ 运行[合成示例](examples/verify_labels.py)。
+<p align="center"><img src="assets/banner.zh-CN.svg" alt="四波段合成立方体上标出类别从 1 变为 4 和从 1 变为 2 的位置。" width="960"></p>
+
+**一分钟检查类别标注** · 两份 MAT 文件的 768 个前景位置完全重合，类别标注却可能不同。在仓库根目录用 Python 3.9+ 运行[合成示例](examples/verify_labels.py)。
 
 ```bash
 python -m pip install .
@@ -28,12 +26,16 @@ Bounds: [2, 3, 6, 8]
 
 只有立方体摘要相同才逐像元比较。坐标从 0 开始，包围框覆盖第 2–5 行、第 3–7 列。将差异判为标注错误前，请先确认两份数据的类别字典一致。
 
+<p align="center"><img src="assets/badges.zh-CN.svg" width="705" alt="SCEL-HSI 0.1.0 · Python · NumPy · SciPy · OpenCV · Ruff"></p>
+
+[为什么需要 SCEL-HSI？](#为什么需要-scel-hsi) · [快速上手](#快速上手) · [解读结果](#解读结果) · [输入、输出与退出码](#输入输出与退出码) · [发布前验证](#发布前验证)
+
 ## 为什么需要 SCEL-HSI？
 
 重命名会掩盖重复文件，类型转换会改变文件字节，相同场景也可能带有互相冲突的掩码。SCEL-HSI 先按数值完全一致的场景分组，再给出需要人工复核的裁剪或变换候选。
 
 <p align="center">
-  <img src="assets/concept.zh-CN.svg" width="960" alt="仅改变存储类型，场景数值仍可能完全一致">
+  <img src="assets/concept.zh-CN.svg" width="960" alt="局部类别图第 2 行第 3 列和第 5 行第 7 列发生变化，前景位置保持一致。">
 </p>
 
 ## 快速上手
@@ -62,7 +64,7 @@ Exact numerical identity: True
 ```
 
 <p align="center">
-  <img src="assets/demo.zh-CN.svg" width="960" alt="精确一致性 · 合成数据">
+  <img src="assets/demo.zh-CN.svg" width="960" alt="四波段 MAT 样例有两处类别差异。另一对十六波段样例在类型转换后摘要不变。">
 </p>
 
 ## 解读结果

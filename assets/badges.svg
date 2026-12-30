@@ -1,28 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="703" height="22" viewBox="0 0 703 22" xml:lang="en" role="img" aria-labelledby="title">
-<title id="title">SCEL-HSI · Python 3.9+ · Runtime NumPy · SciPy · OpenCV · Version 0.1.0 · Ruff 0.17.8 · License MIT</title>
-<rect x="0" y="0" width="103" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="59" y="0" width="44" height="22" rx="5" fill="#7bbcff" stroke="none"/>
-<rect x="59" y="0" width="5" height="22" rx="0" fill="#7bbcff" stroke="none"/>
-<text x="29.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Python</text>
-<text x="81.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">3.9+</text>
-<rect x="111" y="0" width="248" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="177" y="0" width="182" height="22" rx="5" fill="#7bbcff" stroke="none"/>
-<rect x="177" y="0" width="5" height="22" rx="0" fill="#7bbcff" stroke="none"/>
-<text x="144.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Runtime</text>
-<text x="268.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">NumPy · SciPy · OpenCV</text>
-<rect x="367" y="0" width="115" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="433" y="0" width="49" height="22" rx="5" fill="#7bbcff" stroke="none"/>
-<rect x="433" y="0" width="5" height="22" rx="0" fill="#7bbcff" stroke="none"/>
-<text x="400.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Version</text>
-<text x="457.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">0.1.0</text>
-<rect x="490" y="0" width="97" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="531" y="0" width="56" height="22" rx="5" fill="#7bbcff" stroke="none"/>
-<rect x="531" y="0" width="5" height="22" rx="0" fill="#7bbcff" stroke="none"/>
-<text x="510.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Ruff</text>
-<text x="559.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">0.17.8</text>
-<rect x="595" y="0" width="108" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="661" y="0" width="42" height="22" rx="5" fill="#7bbcff" stroke="none"/>
-<rect x="661" y="0" width="5" height="22" rx="0" fill="#7bbcff" stroke="none"/>
-<text x="628.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">License</text>
-<text x="682.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">MIT</text>
+<svg xml:lang="en" xmlns="http://www.w3.org/2000/svg" width="767" height="22" viewBox="0 0 767 22" role="img" aria-labelledby="title desc">
+<title id="title">Python 3.9+  ·  Runtime NumPy · SciPy · OpenCV  ·  Version 0.1.0  ·  Ruff 0.17.8  ·  License MIT</title>
+<desc id="desc">Python 3.9+  ·  Runtime NumPy · SciPy · OpenCV  ·  Version 0.1.0  ·  Ruff 0.17.8  ·  License MIT</desc>
+<defs>
+</defs>
+<g xml:space="preserve">
+<rect x="0" y="0" width="767" height="22" rx="3" fill="#faf7ef"/>
+<text x="6" y="16" font-size="13" fill="#232522" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Python</text>
+<text x="100" y="16" font-size="14" fill="#205b54" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">3.9+</text>
+<line x1="112" y1="4" x2="112" y2="18" stroke="#205b54" stroke-width="1" opacity="0.38"/>
+<text x="124" y="16" font-size="13" fill="#232522" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Runtime</text>
+<text x="391" y="16" font-size="14" fill="#205b54" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">NumPy · SciPy · OpenCV</text>
+<line x1="403" y1="4" x2="403" y2="18" stroke="#205b54" stroke-width="1" opacity="0.38"/>
+<text x="415" y="16" font-size="13" fill="#232522" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Version</text>
+<text x="525" y="16" font-size="14" fill="#205b54" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">0.1.0</text>
+<line x1="537" y1="4" x2="537" y2="18" stroke="#205b54" stroke-width="1" opacity="0.38"/>
+<text x="549" y="16" font-size="13" fill="#232522" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Ruff</text>
+<text x="643" y="16" font-size="14" fill="#205b54" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">0.17.8</text>
+<line x1="655" y1="4" x2="655" y2="18" stroke="#205b54" stroke-width="1" opacity="0.38"/>
+<text x="667" y="16" font-size="13" fill="#232522" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">License</text>
+<text x="761" y="16" font-size="14" fill="#205b54" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">MIT</text>
+</g>
 </svg>

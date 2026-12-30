@@ -1,18 +1,16 @@
+<h1 align="center">SCEL-HSI</h1>
+
+<p align="center"><strong>Find reused hyperspectral scenes and check whether their labels agree.</strong></p>
+
 <div align="center">
-
-<img src="assets/banner.svg" width="960" alt="SCEL-HSI · Find reused scenes across file formats.">
-
-**Trace duplicate hyperspectral cubes and conflicting labels before splitting a dataset.**
-
-<img src="assets/badges.svg" height="22" alt="SCEL-HSI 0.1.0 · Python · NumPy · SciPy · OpenCV · Ruff">
 
 **English** · [简体中文](README.zh-CN.md) · [CI](https://github.com/llwwx/SCEL-HSI/actions/workflows/ci.yml) · [License](LICENSE)
 
-[Why SCEL-HSI?](#why-scel-hsi) · [Quick start](#quick-start) · [Reading the result](#reading-the-result) · [Input, output and exit codes](#input-output-and-exit-codes) · [Release checks](#release-checks)
-
 </div>
 
-**One-minute label check** · Two MAT exports can agree on every foreground pixel and still train different classes. From a checkout with Python 3.9+, run the [synthetic example](examples/verify_labels.py).
+<p align="center"><img src="assets/banner.svg" alt="Four bands of a synthetic cube, annotated with class changes from 1 to 4 and 1 to 2." width="960"></p>
+
+**One-minute label check** · Two MAT exports can agree on all 768 foreground pixels yet disagree on class IDs. From a checkout with Python 3.9+, run the [synthetic example](examples/verify_labels.py).
 
 ```bash
 python -m pip install .
@@ -28,12 +26,16 @@ Bounds: [2, 3, 6, 8]
 
 Only equal cube digests permit a pixelwise comparison. Coordinates start at zero. The bounding box includes rows 2–5 and columns 3–7. Verify that both datasets use the same class dictionary before treating a mismatch as an annotation error.
 
+<p align="center"><img src="assets/badges.svg" width="767" alt="SCEL-HSI 0.1.0 · Python · NumPy · SciPy · OpenCV · Ruff"></p>
+
+[Why SCEL-HSI?](#why-scel-hsi) · [Quick start](#quick-start) · [Reading the result](#reading-the-result) · [Input, output and exit codes](#input-output-and-exit-codes) · [Release checks](#release-checks)
+
 ## Why SCEL-HSI?
 
 Different names can hide identical values, storage conversions can change file bytes, and two masks can disagree on a single cube. SCEL-HSI groups exact numerical copies first. Crop and transform matches require separate review.
 
 <p align="center">
-  <img src="assets/concept.svg" width="960" alt="A dtype change alone need not separate two scenes">
+  <img src="assets/concept.svg" width="960" alt="A cropped label grid shows row 2 column 3 and row 5 column 7 inside the same foreground.">
 </p>
 
 ## Quick start
@@ -62,7 +64,7 @@ Exact numerical identity: True
 ```
 
 <p align="center">
-  <img src="assets/demo.svg" width="960" alt="Exact identity · synthetic data">
+  <img src="assets/demo.svg" width="960" alt="The four-band MAT pair differs in two labels. A separate sixteen-band pair retains its digest after conversion.">
 </p>
 
 ## Reading the result
