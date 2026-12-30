@@ -2,6 +2,7 @@
 
 import itertools
 import json
+import zlib
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
@@ -9,6 +10,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 from scipy.io import loadmat
+from scipy.io.matlab import MatReadError
+
+from scel_hsi.labels import compare_labels, validated_labels
 
 _SIFT = cv2.SIFT_create(nfeatures=340, contrastThreshold=0.012)
 _BF = cv2.BFMatcher(cv2.NORM_L2)
@@ -30,10 +34,19 @@ class Scene:
     features: tuple
 
 
-def load_cube(path, data_key=None, load_mask=False):
-    """Load a 3D hyperspectral cube (H, W, B) from .mat, .npy, or a band-PNG folder."""
+def load_cube(path, data_key=None, load_mask=False, *, load_labels=False, label_key=None):
+    """Load an H x W x B cube, optionally returning positive support or class IDs.
+
+    load_mask retains the original optional binary-mask mode. load_labels or
+    label_key requires a co-registered integer-valued label map inside a MAT file.
+    """
     path = Path(path)
     mask = None
+    load_labels = load_labels or label_key is not None
+    if load_labels and load_mask:
+        raise ValueError("Choose class labels or positive masks, not both")
+    if load_labels and (path.is_dir() or path.suffix.lower() != ".mat"):
+        raise ValueError(f"Class labels require a MAT file: {path}")
     if path.is_dir():
         numbered = [
             (int(p.stem.rsplit("_", 1)[-1]), p)
@@ -57,7 +70,11 @@ def load_cube(path, data_key=None, load_mask=False):
     elif path.suffix.lower() == ".npy":
         cube = np.load(path)
     elif path.suffix.lower() == ".mat":
-        mat = loadmat(path)
+        # Truncated MAT headers can surface as IndexError in some SciPy versions.
+        try:
+            mat = loadmat(path)
+        except (MatReadError, IndexError, ValueError, TypeError, zlib.error) as exc:
+            raise ValueError(f"Cannot read MAT file {path}: {exc}") from exc
         keys = [k for k in mat if not k.startswith("__")]
         key = data_key
         if key is None:
@@ -67,15 +84,42 @@ def load_cube(path, data_key=None, load_mask=False):
         if key is None or key not in mat:
             raise ValueError(f"No 3D cube variable found in {path} (available: {keys})")
         cube = np.asarray(mat[key])
+        if load_labels:
+            if label_key is None:
+                choices = [k for k in _DEFAULT_MASK_KEYS if k in mat and np.asarray(mat[k]).ndim == 2]
+                if len(choices) != 1:
+                    raise ValueError(
+                        f"Expected one label map in {path}, found {choices}. Select --label-key."
+                    )
+                label_key = choices[0]
+            if label_key not in keys:
+                raise ValueError(f"Missing label variable {label_key!r} in {path} (available: {keys})")
+            mask = validated_labels(mat[label_key], name=f"{path}:{label_key}")
+            if mask.shape != cube.shape[:2]:
+                raise ValueError(f"Label shape {mask.shape} does not match cube {cube.shape} in {path}")
         if load_mask:
             mkey = next((k for k in _DEFAULT_MASK_KEYS if k in mat and np.asarray(mat[k]).ndim == 2), None)
             if mkey is not None:
                 mask = np.asarray(mat[mkey]) > 0
     else:
         raise ValueError(f"Unsupported input format: {path}")
-    if cube.ndim != 3:
-        raise ValueError(f"Expected 3D cube in {path}, got shape {cube.shape}")
-    return (cube, mask) if load_mask else cube
+    if cube.ndim != 3 or not cube.size:
+        raise ValueError(f"Expected nonempty 3D cube in {path}, got shape {cube.shape}")
+    return (cube, mask) if load_mask or load_labels else cube
+
+
+def compare_label_files(left, right, *, data_key=None, label_key=None):
+    """Compare two MAT label maps only after confirming identical cube digests."""
+
+    def read(path):
+        cube, labels = load_cube(path, data_key=data_key, load_labels=True, label_key=label_key)
+        return cube_digest(cube), labels
+
+    left_hash, a = read(left)
+    right_hash, b = read(right)
+    if left_hash != right_hash:
+        raise ValueError("Cube values differ. Label comparison requires exact numerical identity.")
+    return {"cube_sha256": left_hash, **compare_labels(a, b)}
 
 
 def cube_digest(cube):
@@ -296,7 +340,9 @@ def compare(a, b):
     return best, best_transform
 
 
-def audit_paths(paths, threshold=0.75, data_key=None, check_masks=False):
+def audit_paths(
+    paths, threshold=0.75, data_key=None, check_masks=False, *, check_labels=False, label_key=None
+):
     """Audit a collection of hyperspectral cubes with order-invariant pairwise linking."""
     if (
         isinstance(threshold, (bool, np.bool_))
@@ -304,11 +350,16 @@ def audit_paths(paths, threshold=0.75, data_key=None, check_masks=False):
         or not 0 <= threshold <= 1
     ):
         raise ValueError("threshold must be a finite number in [0, 1]")
+    check_labels = check_labels or label_key is not None
+    if check_masks and check_labels:
+        raise ValueError("Choose class labels or positive masks, not both")
     entries, scene_cache = [], {}
     for p in paths:
         cube, mask = (
-            load_cube(p, data_key=data_key, load_mask=True)
-            if check_masks
+            load_cube(
+                p, data_key=data_key, load_mask=check_masks, load_labels=check_labels, label_key=label_key
+            )
+            if check_masks or check_labels
             else (load_cube(p, data_key=data_key), None)
         )
         digest = cube_digest(cube)
@@ -319,11 +370,20 @@ def audit_paths(paths, threshold=0.75, data_key=None, check_masks=False):
     rows, pair_cache = [], {}
     for (lp, lh, x, lm), (rp, rh, y, rm) in itertools.combinations(entries, 2):
         mask_status = ""
+        extra = {"label_details": ""} if check_labels else {}
         if lh == rh:
             metrics = dict(phash=1.0, sift=1.0, spatial=1.0, scel=1.0, spectral=1.0, overlap=1.0, inliers=18)
             mat = _ID_MATRIX_JSON
             decision = "exact_identity"
-            if check_masks and lm is not None and rm is not None:
+            if check_labels:
+                details = compare_labels(lm, rm)
+                extra["label_details"] = json.dumps(details, separators=(",", ":"))
+                if details["different_pixels"]:
+                    mask_status = f"labels:diff:{details['different_pixels']}"
+                    decision = "same_cube_diff_mask"
+                else:
+                    mask_status = "labels:identical"
+            elif check_masks and lm is not None and rm is not None:
                 if lm.shape == rm.shape and np.array_equal(lm, rm):
                     mask_status = "identical"
                 else:
@@ -351,6 +411,7 @@ def audit_paths(paths, threshold=0.75, data_key=None, check_masks=False):
                 mask_status=mask_status,
                 matrix_b_to_a=mat,
                 **metrics,
+                **extra,
             )
         )
     return rows

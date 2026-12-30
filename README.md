@@ -12,6 +12,22 @@
 
 </div>
 
+**One-minute label check** · Two MAT exports can agree on every foreground pixel and still train different classes. From a checkout with Python 3.9+, run the [synthetic example](examples/verify_labels.py).
+
+```bash
+python -m pip install .
+python examples/verify_labels.py
+```
+
+```text
+Positive support differences: 0
+Class differences: 2
+First change: row=2 col=3 left=1 right=4
+Bounds: [2, 3, 6, 8]
+```
+
+Only equal cube digests permit a pixelwise comparison. Coordinates start at zero. The bounding box includes rows 2–5 and columns 3–7. Verify that both datasets use the same class dictionary before treating a mismatch as an annotation error.
+
 ## Why SCEL-HSI?
 
 Different names can hide identical values, storage conversions can change file bytes, and two masks can disagree on a single cube. SCEL-HSI groups exact numerical copies first. Crop and transform matches require separate review.
@@ -72,16 +88,31 @@ python examples/verify_identity.py
 | --- | --- |
 | `hash` / `audit` | 3D real arrays in H × W × bands order. Use `--key` to select a MAT variable. |
 | `--threshold` | Finite score in [0, 1] for candidate links, default 0.75. |
+| `labels LEFT.mat RIGHT.mat` | Require identical cubes. Emit a JSON class comparison, including the first change and the affected bounds. |
+| `audit --check-labels` | Require class maps in all inputs. Add a `label_details` JSON cell only for exact copies, leaving it blank on other pairs. |
 | `--check-masks` | Compare positive support when both identical MAT scenes include a mask. |
 | `-o report.csv` | One row per pair. `not_linked` leaves independence unproven. |
 
-`0` completed, including duplicate detections · `1` no usable inputs or too few cubes · `2` invalid arguments or unreadable file. Gate data splits on the CSV decision column.
+`0` completed, including `audit` findings · `1` class disagreement in `labels`, no usable inputs or too few cubes · `2` invalid arguments or unreadable file. Gate data splits on the CSV decision column.
 
 Selected fields of the Python row in the [mask regression test](tests/test_properties.py), displayed as JSON. The CLI writes CSV.
 
 ```json
 {"decision":"same_cube_diff_mask","mask_status":"diff:25","scel":1.0}
 ```
+
+## Compare two annotations
+
+```bash
+scel-hsi labels left.mat right.mat --key data --label-key gt
+scel-hsi audit left.mat right.mat --check-labels -o pairs.csv
+```
+
+Use `labels` to gate a single pair, including small or textureless scenes. A different cube digest exits `2` without reporting a label match. The ordinary `audit` retains registration requirements and returns `0` after writing its findings. Exact copies with conflicting class IDs get `same_cube_diff_mask` and `mask_status=labels:diff:N`. The original `--check-masks` only compares values greater than zero and cannot be combined with class mode.
+
+- Both commands accept `--label-key` (implies class mode). Otherwise exactly one 2D variable among `map`, `gt`, `groundtruth`, `mask` and `label` must be present per MAT file.
+- Maps must match the cube grid and contain finite integer IDs in signed 64-bit range. Zero and negative codes participate. No class remapping, mask resampling or ignore convention is assumed.
+- Python callers can use `compare_label_files(left, right, label_key="gt")`, `audit_paths(files, check_labels=True)` or `compare_labels(a, b)` on already aligned arrays. `bounds` is `[row_start, col_start, row_stop, col_stop]` with exclusive stops. Identical maps have null bounds and first difference.
 
 ## Quick Start (CLI)
 

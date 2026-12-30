@@ -12,6 +12,22 @@
 
 </div>
 
+**一分钟检查类别标注** · 两份 MAT 文件的前景位置完全相同，类别却可能不同。在仓库根目录用 Python 3.9+ 运行[合成示例](examples/verify_labels.py)。
+
+```bash
+python -m pip install .
+python examples/verify_labels.py
+```
+
+```text
+Positive support differences: 0
+Class differences: 2
+First change: row=2 col=3 left=1 right=4
+Bounds: [2, 3, 6, 8]
+```
+
+只有立方体摘要相同才逐像元比较。坐标从 0 开始，包围框覆盖第 2–5 行、第 3–7 列。将差异判为标注错误前，请先确认两份数据的类别字典一致。
+
 ## 为什么需要 SCEL-HSI？
 
 重命名会掩盖重复文件，类型转换会改变文件字节，相同场景也可能带有互相冲突的掩码。SCEL-HSI 先按数值完全一致的场景分组，再给出需要人工复核的裁剪或变换候选。
@@ -72,16 +88,31 @@ python examples/verify_identity.py
 | --- | --- |
 | `hash` / `audit` | 实数三维数组按高 × 宽 × 波段排列。可用 `--key` 指定 MAT 变量。 |
 | `--threshold` | 候选关系的分数阈值须在 [0, 1] 内且有限，默认 0.75。 |
+| `labels LEFT.mat RIGHT.mat` | 要求立方体完全相同，输出 JSON 类别比较结果、首处差异和包围框。 |
+| `audit --check-labels` | 每个输入必须有类别图。CSV 增加 `label_details` 列，只有完全相同的立方体对写入 JSON。 |
 | `--check-masks` | 数值相同的两个 MAT 场景均有掩码时，比较正像元位置。 |
 | `-o report.csv` | 每对场景一行。`not_linked` 不能证明两个场景相互独立。 |
 
-`0` 审计完成，发现重复也会返回 0 · `1` 未找到可用输入或数量不足 · `2` 参数或文件读取错误。自动审核数据划分时请读取 CSV 中的 decision 列。
+`0` 完成检查，`audit` 有发现也返回 0 · `1` `labels` 检出类别不一致、未找到可用输入或数量不足 · `2` 参数或文件读取错误。自动审核数据划分时请读取 CSV 中的 decision 列。
 
 [掩码回归测试](tests/test_properties.py) 的 Python 记录节选，以下用 JSON 展示。命令行写出 CSV。
 
 ```json
 {"decision":"same_cube_diff_mask","mask_status":"diff:25","scel":1.0}
 ```
+
+## 比较两份标注
+
+```bash
+scel-hsi labels left.mat right.mat --key data --label-key gt
+scel-hsi audit left.mat right.mat --check-labels -o pairs.csv
+```
+
+单对文件可用 `labels` 作为门禁，也适合小图或无纹理场景。立方体摘要不同时退出 `2`，不对标注是否匹配下结论。常规 `audit` 仍有配准要求，成功写出发现后退出 `0`。同一立方体的类别冲突会标记为 `same_cube_diff_mask` 和 `mask_status=labels:diff:N`。原有 `--check-masks` 只比较大于零的像元范围，与类别模式互斥。
+
+- 两条命令都可指定 `--label-key`，自动启用类别模式。默认要求每个 MAT 中 `map`、`gt`、`groundtruth`、`mask`、`label` 恰好有一个二维变量。
+- 类别图须与立方体网格相同，类别编号必须是有符号 64 位范围内的有限整数。零和负值也参与比较。不会自动重映射类别、重采样或忽略特定编号。
+- Python 可调用 `compare_label_files(left, right, label_key="gt")`、`audit_paths(files, check_labels=True)`。仅当数组已对齐时直接用 `compare_labels(a, b)`。`bounds` 依次为起始行、起始列、结束行、结束列，两个结束位置均不含。类别图相同时，包围框和首处差异均为 null。
 
 ## 审计真实数据
 

@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import json
 import sys
 from pathlib import Path
 from time import perf_counter
@@ -9,7 +10,7 @@ from time import perf_counter
 import cv2
 
 from scel_hsi import __version__
-from scel_hsi.core import audit_paths, cube_digest, load_cube
+from scel_hsi.core import audit_paths, compare_label_files, cube_digest, load_cube
 
 
 def _expand_inputs(raw_paths):
@@ -37,6 +38,13 @@ def _cmd_hash(args):
         print(f"{cube_digest(cube)}  {tuple(cube.shape)}  {f}")
 
 
+def _cmd_labels(args):
+    report = compare_label_files(args.left, args.right, data_key=args.key, label_key=args.label_key)
+    print(json.dumps(report, indent=2, allow_nan=False))
+    if report["different_pixels"]:
+        raise SystemExit(1)
+
+
 def _cmd_audit(args):
     cv2.setNumThreads(2)
     cv2.setRNGSeed(0)
@@ -49,7 +57,14 @@ def _cmd_audit(args):
             if any(args.output.samefile(p) for p in paths):
                 raise ValueError("CSV output would overwrite a source file")
     t0 = perf_counter()
-    rows = audit_paths(files, threshold=args.threshold, data_key=args.key, check_masks=args.check_masks)
+    rows = audit_paths(
+        files,
+        threshold=args.threshold,
+        data_key=args.key,
+        check_masks=args.check_masks,
+        check_labels=args.check_labels,
+        label_key=args.label_key,
+    )
     dt = perf_counter() - t0
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -103,8 +118,21 @@ def main(argv=None):
         action="store_true",
         help="Compare ground-truth masks when two .mat cubes are numerically identical.",
     )
+    pa.add_argument(
+        "--check-labels",
+        action="store_true",
+        help="Compare integer class IDs for identical cubes. Each MAT file must contain a label map.",
+    )
+    pa.add_argument("--label-key", help="Select a MAT label variable (implies --check-labels).")
     pa.add_argument("--all", action="store_true", help="Print all pairs instead of only detected links.")
     pa.set_defaults(func=_cmd_audit)
+
+    labels = sub.add_parser("labels", help="Compare class IDs on identical MAT cubes, with JSON output.")
+    labels.add_argument("left", type=Path)
+    labels.add_argument("right", type=Path)
+    labels.add_argument("--key", help="Name of the 3D cube in both MAT files.")
+    labels.add_argument("--label-key", help="Name of the 2D class map in both MAT files.")
+    labels.set_defaults(func=_cmd_labels)
 
     ph = sub.add_parser(
         "hash", help="Compute container/dtype-independent SHA-256 digests for hyperspectral cubes."
@@ -116,7 +144,7 @@ def main(argv=None):
     args = p.parse_args(argv)
     try:
         args.func(args)
-    except (ValueError, OSError, EOFError, cv2.error) as exc:
+    except (ValueError, OSError, EOFError, NotImplementedError, cv2.error) as exc:
         p.error(str(exc))
 
 
