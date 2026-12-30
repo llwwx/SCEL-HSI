@@ -39,6 +39,7 @@ Bounds: [2, 3, 6, 8]
 ## 快速上手
 
 Python 3.9+，依赖 NumPy、SciPy、OpenCV（headless）。建议在虚拟环境执行。
+
 ```bash
 git clone https://github.com/llwwx/SCEL-HSI.git
 cd SCEL-HSI
@@ -51,7 +52,8 @@ python -m pip install .
 python examples/verify_identity.py
 ```
 
-实际输出：
+以下是合成示例的实际输出。
+
 ```text
 Shape: (24, 32, 16)
 uint16 digest:  836f3ad135b0cf05061af068dff271460251d18872a93bed0668c2f97be498af
@@ -101,48 +103,105 @@ python examples/verify_identity.py
 {"decision":"same_cube_diff_mask","mask_status":"diff:25","scel":1.0}
 ```
 
+## 审计文件或目录
+
+### 在本地生成四份输入
+
+在仓库根目录运行一次下方 Python 代码。它会新建 `example-scenes` 目录，若已存在则停止。四份文件的立方体数值相同，只有两份 MAT 含类别图。第二张图中，一个前景像元改成背景，另一个像元改为其他前景类别。
+
+```python
+from pathlib import Path
+import numpy as np
+from scipy.io import savemat
+
+root = Path("example-scenes")
+root.mkdir()
+cube = np.arange(24 * 32 * 16, dtype=np.uint16).reshape(24, 32, 16)
+gt = np.ones((24, 32), dtype=np.uint8)
+savemat(root / "left.mat", {"data": cube, "gt": gt})
+gt[0, 1], gt[2, 3] = 0, 4
+savemat(root / "right.mat", {"data": cube.astype(np.float64), "gt": gt})
+np.save(root / "a.npy", cube)
+np.save(root / "b.npy", cube.astype(np.float64))
+```
+
+### 核验掩码、检查所有文件对并比较摘要
+
+```bash
+scel-hsi audit example-scenes/left.mat example-scenes/right.mat --check-masks
+scel-hsi audit example-scenes --check-masks -t 0.75 -o example-scenes/pairs.csv
+scel-hsi audit example-scenes/a.npy example-scenes/b.npy --all
+```
+
+第一条命令在耗时汇总前给出以下结果。
+
+```text
+[SAME_CUBE_DIFF_MASK] scel=1.000 overlap=1.00 spectral=1.000 mask=diff:1 | left.mat <-> right.mat
+```
+
+扫描整个目录时，全部六对结果写入 `example-scenes` 下的 `pairs.csv`。汇总中可见 `exact=5, diff_mask=1, candidate=0`，因为只有两个 MAT 文件都带有掩码。NPY 示例加上了 `--all`，即使存在未关联的文件对也会显示。请为 CSV 指定新路径，`-o` 可覆盖已有报告。
+
+```bash
+scel-hsi hash example-scenes/left.mat example-scenes/right.mat
+```
+
+两行都以 `64d9afc5187b02f183efef1c161cc831205d7d40216ff59bfad20a442bad6749` 开头。摘要只覆盖立方体的形状和数值，标注变化不影响摘要。
+
 ## 比较两份标注
 
 ```bash
-scel-hsi labels left.mat right.mat --key data --label-key gt
-scel-hsi audit left.mat right.mat --check-labels -o pairs.csv
+scel-hsi labels example-scenes/left.mat example-scenes/right.mat --key data --label-key gt
 ```
+
+预期退出 `1`。JSON 给出 `different_pixels=2` 和 `support_differences=1`。请单独运行下方审计命令，导出类别比较结果。
+
+```bash
+scel-hsi audit example-scenes/left.mat example-scenes/right.mat --check-labels -o example-scenes/classes.csv
+```
+
+CSV 中包含 `mask_status=labels:diff:2` 和 JSON 格式的 `label_details` 单元格。此处只传两个 MAT 文件，因为 NPY 输入没有类别图。
 
 单对文件可用 `labels` 作为门禁，也适合小图或无纹理场景。立方体摘要不同时退出 `2`，不对标注是否匹配下结论。常规 `audit` 仍有配准要求，成功写出发现后退出 `0`。同一立方体的类别冲突会标记为 `same_cube_diff_mask` 和 `mask_status=labels:diff:N`。原有 `--check-masks` 只比较大于零的像元范围，与类别模式互斥。
 
 - 两条命令都可指定 `--label-key`，自动启用类别模式。默认要求每个 MAT 中 `map`、`gt`、`groundtruth`、`mask`、`label` 恰好有一个二维变量。
 - 类别图须与立方体网格相同，类别编号必须是有符号 64 位范围内的有限整数。零和负值也参与比较。不会自动重映射类别、重采样或忽略特定编号。
-- Python 可调用 `compare_label_files(left, right, label_key="gt")`、`audit_paths(files, check_labels=True)`。仅当数组已对齐时直接用 `compare_labels(a, b)`。`bounds` 依次为起始行、起始列、结束行、结束列，两个结束位置均不含。类别图相同时，包围框和首处差异均为 null。
-
-## 审计真实数据
-
-```bash
-scel-hsi hash ./Stone.mat ./Cri.mat
-scel-hsi audit ./datasets/hsi/ --check-masks -t 0.75 -o audit_report.csv
-scel-hsi audit ./a.npy ./b.npy --all
-```
-
-支持 H × W × B 三维 `.npy` / `.mat` 以及以数字结尾的 PNG 波段目录。PNG 按数值编号排序，拒绝重复编号。MAT 变量不明确时用 `--key VARIABLE` 指定；`--check-masks` 比较常见 MAT 二维掩膜的正像元区域。CSV 记录路径、哈希、判定、变换及证据分数。
-
-## 工作机制
-
-数值摘要先聚合完全一致的立方体；使用双视图 SIFT + RANSAC 估计几何配准，结合线性光谱中心核对齐（CKA）及局部细节评估候选副本。不同立方体组的两两比较成本仍为二次增长。
+- Python 可调用 `compare_label_files(left, right, label_key="gt")`、`audit_paths(files, check_labels=True)`。仅当数组已对齐时直接用 `compare_labels(a, b)`。`bounds` 格式为 `[row_start, col_start, row_stop, col_stop]`，起始行列计入范围，结束行列不计入。类别图相同时，包围框和首处差异均为 `null`。
 
 ## Python 接口
 
-```python
-from scel_hsi import audit_paths, cube_digest, load_cube
+沿用上面的文件。`compare` 返回证据分数及仿射变换，若没有符合条件的变换，后者可为 `None`。`audit_paths` 还会检查精确一致性，并按要求比较掩码。
 
-a = load_cube("Cri.mat")
-b = load_cube("Stone.mat")
-print(cube_digest(a) == cube_digest(b))
-rows = audit_paths(["Cri.mat", "Stone.mat"], threshold=0.75, check_masks=True)
-print(rows[0]["decision"])
+```python
+from scel_hsi import audit_paths, compare, compare_label_files, cube_digest, load_cube, prepare
+
+files = ["example-scenes/left.mat", "example-scenes/right.mat"]
+a, b = map(load_cube, files)
+print("Equal digests:", cube_digest(a) == cube_digest(b))
+metrics, affine_matrix = compare(prepare(a), prepare(b))
+print(f"SCEL score: {metrics['scel']:.3f}")
+row = audit_paths(files, threshold=0.75, check_masks=True)[0]
+print(row["decision"], row["mask_status"])
+labels = compare_label_files(*files, label_key="gt")
+print("Changed labels:", labels["different_pixels"], labels["bounds"])
 ```
+
+```text
+Equal digests: True
+SCEL score: 1.000
+same_cube_diff_mask diff:1
+Changed labels: 2 [0, 1, 3, 4]
+```
+
+## 工作机制
+
+SCEL-HSI 按摘要聚合相同的立方体。比较不同组时，结合双视图 SIFT 与 RANSAC 几何配准、局部细节和线性光谱中心核对齐（CKA）。比较次数随不同组的数量呈二次增长。
+
+支持 H × W × B 三维 `.npy` / `.mat` 以及以数字结尾的 PNG 波段目录。PNG 按数值编号排序，拒绝重复编号。MAT 变量不明确时用 `--key VARIABLE` 指定。`--check-masks` 比较常见 MAT 掩码字段的正像元区域。CSV 记录路径、摘要、判定、变换及证据分数。
 
 ## 边界与排查
 
-不匹配镜像反转；小于较小图幅约 1/3 的重叠或无纹理区域可能导致配准失败。适用于数十至数百个场景，复杂或超双精度浮点类型将拒绝而非静默丢失精度。候选关系须结合来源证明核实；几何证据不足时，可以单独计算哈希。
+- `audit` 与 `prepare` 要求立方体内数值有限、宽高均不少于 24 像元，且至少有三个波段，采样波段中至少两个需要有数值变化。小图或无纹理场景可用 `hash` 或 `labels`。不支持复数数组和超过 64 位的浮点类型。
+- 不支持镜像反转。纹理过少或重叠区域小于较小图幅的约三分之一时，配准可能失败。排除候选场景前，请复核来源记录。适用规模为数十至数百个场景。
 
 ## 贡献
 

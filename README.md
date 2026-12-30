@@ -38,7 +38,8 @@ Different names can hide identical values, storage conversions can change file b
 
 ## Quick start
 
-Use Python 3.9+ in a virtual environment (NumPy, SciPy, OpenCV).
+Use Python 3.9+ in a virtual environment (NumPy, SciPy, headless OpenCV).
+
 ```bash
 git clone https://github.com/llwwx/SCEL-HSI.git
 cd SCEL-HSI
@@ -51,7 +52,8 @@ Run the included [synthetic example](examples/verify_identity.py), without downl
 python examples/verify_identity.py
 ```
 
-Actual output:
+The synthetic example prints the following output.
+
 ```text
 Shape: (24, 32, 16)
 uint16 digest:  836f3ad135b0cf05061af068dff271460251d18872a93bed0668c2f97be498af
@@ -101,68 +103,105 @@ Selected fields of the Python row in the [mask regression test](tests/test_prope
 {"decision":"same_cube_diff_mask","mask_status":"diff:25","scel":1.0}
 ```
 
+## Audit files or directories
+
+### Create four local inputs
+
+Run this Python block once from the checkout. It creates a new `example-scenes` directory and stops if it already exists. All four files contain the same cube. Only the MAT files have a class map. In the second map one foreground pixel becomes background and another changes class.
+
+```python
+from pathlib import Path
+import numpy as np
+from scipy.io import savemat
+
+root = Path("example-scenes")
+root.mkdir()
+cube = np.arange(24 * 32 * 16, dtype=np.uint16).reshape(24, 32, 16)
+gt = np.ones((24, 32), dtype=np.uint8)
+savemat(root / "left.mat", {"data": cube, "gt": gt})
+gt[0, 1], gt[2, 3] = 0, 4
+savemat(root / "right.mat", {"data": cube.astype(np.float64), "gt": gt})
+np.save(root / "a.npy", cube)
+np.save(root / "b.npy", cube.astype(np.float64))
+```
+
+### Check masks, inspect every pair and compare hashes
+
+```bash
+scel-hsi audit example-scenes/left.mat example-scenes/right.mat --check-masks
+scel-hsi audit example-scenes --check-masks -t 0.75 -o example-scenes/pairs.csv
+scel-hsi audit example-scenes/a.npy example-scenes/b.npy --all
+```
+
+The first command prints this finding before the timing summary.
+
+```text
+[SAME_CUBE_DIFF_MASK] scel=1.000 overlap=1.00 spectral=1.000 mask=diff:1 | left.mat <-> right.mat
+```
+
+The directory scan writes all six pairs to `pairs.csv` under `example-scenes`. Its summary includes `exact=5, diff_mask=1, candidate=0`. Only the MAT pair has two masks to compare. The NPY example uses `--all` to show even unlinked pairs when present. Use a fresh CSV path because `-o` can replace an existing report.
+
+```bash
+scel-hsi hash example-scenes/left.mat example-scenes/right.mat
+```
+
+Both lines start with `64d9afc5187b02f183efef1c161cc831205d7d40216ff59bfad20a442bad6749`. The hash covers cube shape and values, so the label changes do not affect it.
+
 ## Compare two annotations
 
 ```bash
-scel-hsi labels left.mat right.mat --key data --label-key gt
-scel-hsi audit left.mat right.mat --check-labels -o pairs.csv
+scel-hsi labels example-scenes/left.mat example-scenes/right.mat --key data --label-key gt
 ```
+
+This exits `1` by design. The JSON reports `different_pixels=2` and `support_differences=1`. Run the audit separately to export the class comparison.
+
+```bash
+scel-hsi audit example-scenes/left.mat example-scenes/right.mat --check-labels -o example-scenes/classes.csv
+```
+
+The CSV includes `mask_status=labels:diff:2` and a JSON `label_details` cell. Pass just the two MAT files here because the NPY inputs have no class maps.
 
 Use `labels` to gate a single pair, including small or textureless scenes. A different cube digest exits `2` without reporting a label match. The ordinary `audit` retains registration requirements and returns `0` after writing its findings. Exact copies with conflicting class IDs get `same_cube_diff_mask` and `mask_status=labels:diff:N`. The original `--check-masks` only compares values greater than zero and cannot be combined with class mode.
 
 - Both commands accept `--label-key` (implies class mode). Otherwise exactly one 2D variable among `map`, `gt`, `groundtruth`, `mask` and `label` must be present per MAT file.
 - Maps must match the cube grid and contain finite integer IDs in signed 64-bit range. Zero and negative codes participate. No class remapping, mask resampling or ignore convention is assumed.
-- Python callers can use `compare_label_files(left, right, label_key="gt")`, `audit_paths(files, check_labels=True)` or `compare_labels(a, b)` on already aligned arrays. `bounds` is `[row_start, col_start, row_stop, col_stop]` with exclusive stops. Identical maps have null bounds and first difference.
-
-## Quick Start (CLI)
-
-### 1. Audit files or directories
-
-```bash
-# Audit multiple files or folders and flag mask differences
-scel-hsi audit ./ABU ./Stone.mat ./Cri.mat --check-masks
-
-# Export the full pairwise report to CSV with a custom threshold
-scel-hsi audit ./datasets/hsi/ --check-masks -t 0.75 -o audit_report.csv
-```
-
-Example output:
-```text
-[SAME_CUBE_DIFF_MASK] scel=1.000 overlap=1.00 spectral=1.000 mask=diff:534 | Stone.mat <-> Cri.mat
-Summary: 15 cubes, 105 pairs in 1.12s | exact=0, diff_mask=1, candidate=0
-```
-
-### 2. Compute dtype-independent cube hashes
-
-```bash
-scel-hsi hash ./Stone.mat ./Cri.mat
-```
+- Python callers can use `compare_label_files(left, right, label_key="gt")`, `audit_paths(files, check_labels=True)` or `compare_labels(a, b)` on already aligned arrays. `bounds` is `[row_start, col_start, row_stop, col_stop]` with exclusive stops. Identical maps have `null` bounds and first difference.
 
 ## Python API
 
+Reuse the files above. `compare` returns the evidence scores and an affine transform, which can be `None` if no transform qualifies. `audit_paths` also checks exact identity and the requested masks.
+
 ```python
-from scel_hsi import audit_paths, compare, cube_digest, load_cube, prepare
+from scel_hsi import audit_paths, compare, compare_label_files, cube_digest, load_cube, prepare
 
-cube_a = load_cube("Cri.mat")
-cube_b = load_cube("Stone.mat")
+files = ["example-scenes/left.mat", "example-scenes/right.mat"]
+a, b = map(load_cube, files)
+print("Equal digests:", cube_digest(a) == cube_digest(b))
+metrics, affine_matrix = compare(prepare(a), prepare(b))
+print(f"SCEL score: {metrics['scel']:.3f}")
+row = audit_paths(files, threshold=0.75, check_masks=True)[0]
+print(row["decision"], row["mask_status"])
+labels = compare_label_files(*files, label_key="gt")
+print("Changed labels:", labels["different_pixels"], labels["bounds"])
+```
 
-print("Exact same values:", cube_digest(cube_a) == cube_digest(cube_b))
-
-metrics, affine_matrix = compare(prepare(cube_a), prepare(cube_b))
-print(metrics)
-
-rows = audit_paths(["Cri.mat", "Stone.mat"], threshold=0.75, check_masks=True)
+```text
+Equal digests: True
+SCEL score: 1.000
+same_cube_diff_mask diff:1
+Changed labels: 2 [0, 1, 3, 4]
 ```
 
 ## How it works
 
-Exact digests first group identical cubes, then dual-view SIFT + RANSAC and linear spectral centered kernel alignment (CKA) evaluate distinct pairs. Candidate decisions combine spatial and spectral evidence; number of distinct groups controls pairwise cost.
+SCEL-HSI groups identical cubes by digest. For distinct groups it combines dual-view SIFT and RANSAC registration, local detail and linear spectral centered kernel alignment (CKA). The number of group comparisons grows quadratically.
 
-Supported inputs: H × W × B `.npy` / `.mat` and PNG bands sorted by numeric suffix, with duplicate indices rejected. Use `--key VARIABLE` for ambiguous MAT variables. `--check-masks` compares positive-pixel support in common MAT mask fields. The CSV preserves pair paths, digests, decision, transform and evidence scores.
+Use H × W × B `.npy` / `.mat` files or PNG bands with numeric suffixes. Bands are sorted numerically and duplicate indices are rejected. Use `--key VARIABLE` for ambiguous MAT variables. `--check-masks` compares positive support in common MAT mask fields. The CSV preserves pair paths, digests, decision, transform and evidence scores.
 
 ## Scope & troubleshooting
 
-Reflections are not matched; textureless or small-overlap crops (< roughly one third of the smaller image) may fail. The auditor is designed for tens to hundreds of scenes. It rejects unsupported numeric types such as complex arrays rather than silently truncating them. Candidate links require source-provenance confirmation; use `hash` separately when geometric evidence is unavailable.
+- `audit` and `prepare` require finite cubes at least 24 × 24 pixels with at least three bands and variation in at least two sampled bands. For small or flat scenes, use `hash` or `labels`. Complex arrays and floats wider than 64 bits are unsupported.
+- Reflections are unsupported. Low texture or overlap below roughly one third of the smaller image may prevent registration. Review the provenance of each candidate before excluding a scene. The auditor is intended for tens to hundreds of scenes.
 
 ## Contributing
 
